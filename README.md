@@ -58,4 +58,4 @@ npm run typecheck
 - Human educator review and mentorship workflows.
 - Agentic operations for reminders, scheduling, support triage, and routine administration.
 
-See [Product Brief](docs/PRODUCT_BRIEF.md), [Architecture](docs/ARCHITECTURE.md), and [Roadmap](docs/ROADMAP.md).
+See [Product Brief](docs/PRODUCT_BRIEF.md), [Architecture](docs/ARCHITECTURE.md), [Agent Runtime & Provider Integrations](docs/AGENT_RUNTIME_AND_PROVIDER_INTEGRATIONS.md), and [Roadmap](docs/ROADMAP.md).
