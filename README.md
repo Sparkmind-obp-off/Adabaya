@@ -23,7 +23,7 @@ This repository contains the working platform: public website, authenticated lea
 ## Architecture
 
 - **Runtime:** one Cloudflare Worker (`src/index.ts`) using Hono, static assets from `public/` via the Workers Assets binding.
-- **Auth:** Clerk Production (`clerk.adabaya.biz.id`). The browser loads Clerk JS from the Clerk Frontend API; every API call sends `Authorization: Bearer <session token>`. The Worker verifies the RS256 signature (JWKS via `CLERK_SECRET_KEY` or networkless via `CLERK_JWT_KEY`), issuer, `exp`/`nbf`/`iat`, session-token category and authorized party (`azp`). Tokens are never just decoded. Cookie auth is not accepted on the API (no CSRF surface).
+- **Auth:** Clerk Production (`clerk.adabaya.biz.id`) on **Clerk Core 3**: the browser loads `@clerk/clerk-js@6` and `@clerk/ui@1` from the Clerk Frontend API and calls `Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } })` (pinned majors in `src/auth/clerk-versions.json`; Core 2 / `clerk-js@5` is blocked by Clerk and refused at runtime); every API call sends `Authorization: Bearer <session token>`. The Worker verifies the RS256 signature (JWKS via `CLERK_SECRET_KEY` or networkless via `CLERK_JWT_KEY`), issuer, `exp`/`nbf`/`iat`, session-token category and authorized party (`azp`). Tokens are never just decoded. Cookie auth is not accepted on the API (no CSRF surface).
 - **Authorization:** roles live in D1 (`users.role`). Role claims from the browser/token are ignored. Permissions are checked in every handler (`src/auth/rbac.ts`).
 - **Data:** Cloudflare D1 (`migrations/`). No KV, no R2 yet (not needed).
 - **AI:** `ModelProvider` interface (`src/ai/provider.ts`) with a `WorkersAIProvider` using the native `AI` binding. Primary `@cf/aisingapore/gemma-sea-lion-v4-27b-it`, fallback `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (both Workers AI). Input/output validation, timeouts, daily global and per-user caps stored in D1, safe logging. **No fallback to any paid external provider.**
@@ -81,7 +81,7 @@ npm install
 cp .dev.vars.example .dev.vars        # use a Clerk DEVELOPMENT instance locally
 npm run db:migrate:local
 npm run dev                            # wrangler dev on :3000
-npm test                               # vitest (81 tests, mocked AI, real migrations, real RS256)
+npm test                               # vitest (88 tests, mocked AI, real migrations, real RS256)
 npm run typecheck
 npm run build                          # wrangler deploy --dry-run --outdir dist
 ```
