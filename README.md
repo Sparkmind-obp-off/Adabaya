@@ -7,7 +7,7 @@ ADABAYA is a digital-first, nonformal Islamic learning initiative under MELLERBY
 
 ## Current stage
 
-Foundation build. A first public landing page and read-only Worker endpoints are in the repository. Nothing has been deployed to Cloudflare or connected to the purchased domain.
+Foundation build. A first public landing page and read-only Worker endpoints are in the repository. The comprehensive product and delivery blueprint is documented. Nothing has been deployed to Cloudflare or connected to the purchased domain.
 
 ## Run locally
 
@@ -17,8 +17,6 @@ Requirements: Node.js 20+ and npm.
 npm install
 npm run dev
 ```
-
-Open the local URL printed by Wrangler.
 
 ## Verify
 
@@ -49,13 +47,21 @@ npm run typecheck
 3. **Amal** — practice and reflection.
 4. **Daya** — independence, useful skills, and positive contribution.
 
-## Planned foundation
+## Product documentation
 
-- Public information site and program catalogue.
-- Learner onboarding and consent.
-- Cohort and learning-path management.
-- Progress tracking with privacy controls.
-- Human educator review and mentorship workflows.
-- Agentic operations for reminders, scheduling, support triage, and routine administration.
-
-See [Product Brief](docs/PRODUCT_BRIEF.md), [Architecture](docs/ARCHITECTURE.md), [Agent Runtime & Provider Integrations](docs/AGENT_RUNTIME_AND_PROVIDER_INTEGRATIONS.md), and [Roadmap](docs/ROADMAP.md).
+- [Master Product Blueprint](docs/MASTER_PRODUCT_BLUEPRINT.md)
+- [Vision, Mission & Brand](docs/VISION_MISSION_AND_BRAND.md)
+- [Product Strategy & Business Model](docs/PRODUCT_STRATEGY_AND_BUSINESS_MODEL.md)
+- [Product Brief](docs/PRODUCT_BRIEF.md)
+- [Information Architecture & UX](docs/INFORMATION_ARCHITECTURE_AND_UX.md)
+- [Customer Journey & Onboarding](docs/CUSTOMER_JOURNEY_AND_ONBOARDING.md)
+- [UI Design System](docs/UI_DESIGN_SYSTEM.md)
+- [Frontend Specification](docs/FRONTEND_SPECIFICATION.md)
+- [Backend & Data Architecture](docs/BACKEND_AND_DATA_ARCHITECTURE.md)
+- [Agentic Institution OS](docs/AGENTIC_INSTITUTION_OS.md)
+- [Agent Runtime & Provider Integrations](docs/AGENT_RUNTIME_AND_PROVIDER_INTEGRATIONS.md)
+- [Content & Learning Operations](docs/CONTENT_AND_LEARNING_OPERATIONS.md)
+- [Security, Privacy & Safeguarding](docs/SECURITY_PRIVACY_AND_SAFEGUARDING.md)
+- [Analytics & Success Metrics](docs/ANALYTICS_AND_SUCCESS_METRICS.md)
+- [Testing & Release Gates](docs/TESTING_AND_RELEASE_GATES.md)
+- [Product & Delivery Roadmap](docs/ROADMAP.md)
