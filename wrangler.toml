@@ -1,6 +1,40 @@
 name = "adabaya"
 main = "src/index.ts"
-compatibility_date = "2026-12-04"
+compatibility_date = "2026-12-01"
+# nodejs_compat is required by @langchain/core (AsyncLocalStorage).
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
 
 [observability]
 enabled = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "adabaya-production"
+database_id = "e4dce9f1-b342-4caf-830e-7759475564c8"
+migrations_dir = "migrations"
+
+[vars]
+APP_ENV = "production"
+APP_ORIGIN = "https://adabaya.biz.id"
+CONSENT_VERSION = "2026-12"
+# Clerk Production instance (publishable key is public by design).
+CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuYWRhYmF5YS5iaXouaWQk"
+CLERK_FRONTEND_API = "https://clerk.adabaya.biz.id"
+CLERK_AUTHORIZED_PARTIES = "https://adabaya.biz.id,https://www.adabaya.biz.id"
+# Workers AI models (verified available on this account on 2026-12-04).
+AI_MODEL_PRIMARY = "@cf/aisingapore/gemma-sea-lion-v4-27b-it"
+AI_MODEL_FALLBACK = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+AI_DAILY_LIMIT_GLOBAL = "150"
+AI_DAILY_LIMIT_PER_USER = "15"
+AI_TIMEOUT_MS = "25000"
+
+# Secrets (set with `wrangler secret put`, never commit):
+#   CLERK_SECRET_KEY, BOOTSTRAP_ADMIN_EMAILS, TAVILY_API_KEY, (optional) CLERK_JWT_KEY

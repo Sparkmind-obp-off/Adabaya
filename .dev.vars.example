@@ -1,2 +1,10 @@
-# Local-only examples. Never put real credentials in this file.
-# Add local development values only when a feature requires them.
+# Local-only. Copy to .dev.vars. Never commit real credentials.
+APP_ENV=development
+APP_ORIGIN=http://localhost:3000
+CLERK_AUTHORIZED_PARTIES=http://localhost:3000
+# Use a Clerk DEVELOPMENT instance locally; production keys only work on adabaya.biz.id.
+CLERK_PUBLISHABLE_KEY=pk_test_xxx
+CLERK_FRONTEND_API=https://your-dev-instance.clerk.accounts.dev
+CLERK_SECRET_KEY=sk_test_xxx
+BOOTSTRAP_ADMIN_EMAILS=founder@example.com
+TAVILY_API_KEY=
