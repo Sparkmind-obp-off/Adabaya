@@ -11,17 +11,23 @@ function clerkOrigin(env?: Bindings): string | null {
 }
 
 export function contentSecurityPolicy(env?: Bindings): string {
+  // Hosts follow Clerk's CSP guide: FAPI, Cloudflare Turnstile, and Clerk abuse/fraud protection
+  // (*.protect.clerk.com — connect-src needs `:*` because it is served on non-443 ports).
   const clerk = clerkOrigin(env);
-  const extScript = clerk ? ` ${clerk} https://challenges.cloudflare.com` : "";
-  const extConnect = clerk ? ` ${clerk}` : "";
+  const extScript = clerk ? ` ${clerk} https://challenges.cloudflare.com https://*.protect.clerk.com` : "";
+  const extConnect = clerk ? ` ${clerk} https://*.protect.clerk.com:*` : "";
+  // Cloudflare Web Analytics beacon is injected by the zone at the edge; allow it explicitly.
+  const cfAnalyticsScript = " https://static.cloudflareinsights.com";
+  const cfAnalyticsConnect = " https://cloudflareinsights.com";
+  const extFrame = clerk ? " https://challenges.cloudflare.com https://*.protect.clerk.com" : "";
   return [
     "default-src 'self'",
-    `script-src 'self'${extScript}`,
-    `connect-src 'self'${extConnect}`,
+    `script-src 'self'${extScript}${cfAnalyticsScript}`,
+    `connect-src 'self'${extConnect}${cfAnalyticsConnect}`,
     "img-src 'self' data: https://img.clerk.com",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "frame-src https://challenges.cloudflare.com",
+    `frame-src 'self'${extFrame}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

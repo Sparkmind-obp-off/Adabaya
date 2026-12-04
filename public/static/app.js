@@ -33,22 +33,54 @@ function toast(message, kind = "info") {
   setTimeout(() => el.remove(), 4500);
 }
 
-async function waitForClerk(timeoutMs = 15000) {
+// Clerk Core 3 (vanilla JS): ClerkJS 6 creates window.Clerk; Clerk UI 1 exposes window.__internal_ClerkUICtor.
+// Both bundles are loaded from the Clerk Frontend API by the server-rendered page.
+const REQUIRED_CLERK_JS_MAJOR = Number(document.body.dataset.clerkJsMajor || "6");
+
+function clerkMajor(version) {
+  const m = /^v?(\d+)\.\d+\.\d+/.exec(String(version || ""));
+  return m ? Number(m[1]) : NaN;
+}
+
+async function waitForClerk(timeoutMs = 20000) {
   const start = Date.now();
-  while (!window.Clerk) {
+  while (!window.Clerk || !window.__internal_ClerkUICtor) {
     if (Date.now() - start > timeoutMs) throw new Error("clerk_unavailable");
     await new Promise((r) => setTimeout(r, 100));
   }
-  await window.Clerk.load();
-  return window.Clerk;
+  const clerk = window.Clerk;
+  // Refuse to run an outdated (Core 2) ClerkJS even if a cached/old script is served.
+  if (clerkMajor(clerk.version) !== REQUIRED_CLERK_JS_MAJOR) throw new Error("clerk_outdated");
+  await clerk.load({
+    ui: { ClerkUI: window.__internal_ClerkUICtor },
+    // Core 3 redirect options (the Core 2 "after*Url" redirect props were removed in Core 3).
+    signInFallbackRedirectUrl: "/app",
+    signUpFallbackRedirectUrl: "/app",
+    afterSignOutUrl: "/",
+    signInUrl: "/app",
+    signUpUrl: "/app",
+  });
+  return clerk;
 }
 
 class ApiError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
 
+// Core 3: getToken() throws ClerkOfflineError (code "clerk_offline") when offline instead of returning null.
+async function sessionToken() {
+  try {
+    return await window.Clerk?.session?.getToken();
+  } catch (e) {
+    if (e && (e.code === "clerk_offline" || e.name === "ClerkOfflineError")) {
+      throw new ApiError(0, "offline", "Anda sedang offline. Periksa koneksi internet lalu coba lagi.");
+    }
+    throw new ApiError(401, "token_error", "Sesi tidak dapat diperbarui. Silakan masuk kembali.");
+  }
+}
+
 async function api(path, { method = "GET", body } = {}) {
-  const token = await window.Clerk?.session?.getToken();
+  const token = await sessionToken();
   if (!token) throw new ApiError(401, "unauthenticated", "Sesi berakhir. Silakan masuk kembali.");
   const res = await fetch(`/api${path}`, {
     method,
@@ -641,7 +673,8 @@ function renderSignIn(clerk, mode = "signin") {
     <p class="muted">${mode === "signin" ? "Belum punya akun?" : "Sudah punya akun?"} <button class="button ghost" type="button" data-action="${mode === "signin" ? "to-signup" : "to-signin"}">${mode === "signin" ? "Daftar" : "Masuk"}</button></p>
     <div id="clerk-mount"></div><p class="muted small"><a href="/">← Kembali ke beranda</a></p></div></div>`;
   const el = document.getElementById("clerk-mount");
-  const opts = { routing: "virtual", fallbackRedirectUrl: "/app", forceRedirectUrl: "/app" };
+  // Core 3 SignInProps/SignUpProps routing is "path" | "hash"; hash keeps the SPA on /app.
+  const opts = { routing: "hash", fallbackRedirectUrl: "/app", forceRedirectUrl: "/app" };
   if (mode === "signin") clerk.mountSignIn(el, opts); else clerk.mountSignUp(el, opts);
 }
 
@@ -653,7 +686,10 @@ function renderAuthError(message) {
 async function boot() {
   let clerk;
   try { clerk = await waitForClerk(); }
-  catch { renderAuthError("Layanan autentikasi tidak dapat dimuat. Periksa koneksi Anda, atau domain ini belum diizinkan oleh konfigurasi Clerk Production."); return; }
+  catch (e) {
+    if (e && e.message === "clerk_outdated") { renderAuthError("Versi SDK Clerk yang dimuat sudah usang. Muat ulang halaman (Ctrl+Shift+R) untuk memuat versi terbaru."); return; }
+    renderAuthError("Layanan autentikasi tidak dapat dimuat. Periksa koneksi Anda, atau domain ini belum diizinkan oleh konfigurasi Clerk Production."); return;
+  }
   if (!clerk.user) { renderSignIn(clerk); return; }
   try {
     state.me = await api("/me");

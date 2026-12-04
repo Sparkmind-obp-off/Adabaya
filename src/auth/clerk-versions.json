@@ -1,0 +1,6 @@
+{
+  "$comment": "Clerk browser SDK majors loaded from the Clerk Frontend API CDN. Core 3 = @clerk/clerk-js 6 + @clerk/ui 1. The CDN resolves each major to its latest stable release. Verify with `npm run check:clerk`.",
+  "clerkJsMajor": 6,
+  "clerkUiMajor": 1,
+  "minimumCoreClerkJsMajor": 6
+}

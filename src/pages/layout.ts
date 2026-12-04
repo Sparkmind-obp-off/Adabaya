@@ -1,5 +1,6 @@
 import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
+import { CLERK_JS_MAJOR, clerkScriptUrls } from "../auth/clerk-frontend";
 import type { Bindings } from "../env";
 
 type Html = HtmlEscapedString | Promise<HtmlEscapedString>;
@@ -13,12 +14,17 @@ const NAV = [
   ["/kontak", "Kontak"],
 ] as const;
 
-export const ASSET_VERSION = "20261204b";
+export const ASSET_VERSION = "20261204c";
 
+/**
+ * Clerk Core 3 browser bundles: ClerkJS 6 (creates window.Clerk from the publishable key attribute)
+ * and Clerk UI 1 (exposes window.__internal_ClerkUICtor). app.js passes the UI constructor to Clerk.load().
+ */
 function clerkScript(env: Bindings): Html {
   if (!env.CLERK_PUBLISHABLE_KEY || !env.CLERK_FRONTEND_API) return html``;
-  const src = `${env.CLERK_FRONTEND_API.replace(/\/$/, "")}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
-  return html`<script async crossorigin="anonymous" data-clerk-publishable-key="${env.CLERK_PUBLISHABLE_KEY}" src="${src}"></script>`;
+  const { clerkJs, clerkUi } = clerkScriptUrls(env.CLERK_FRONTEND_API);
+  return html`<script async crossorigin="anonymous" data-clerk-publishable-key="${env.CLERK_PUBLISHABLE_KEY}" src="${clerkJs}"></script>
+<script async crossorigin="anonymous" src="${clerkUi}"></script>`;
 }
 
 export function page(
@@ -45,7 +51,7 @@ export function page(
 <link rel="stylesheet" href="/static/styles.css?v=${ASSET_VERSION}">
 ${opts.app ? html`<meta name="robots" content="noindex">` : ""}
 </head>
-<body class="${opts.app ? "is-app" : "is-public"}" data-consent-version="${env.CONSENT_VERSION ?? "2026-12"}">
+<body class="${opts.app ? "is-app" : "is-public"}" data-consent-version="${env.CONSENT_VERSION ?? "2026-12"}" data-clerk-js-major="${String(CLERK_JS_MAJOR)}">
 <a class="skip-link" href="#main">Langsung ke konten</a>
 ${opts.app ? "" : publicHeader(opts.path)}
 ${opts.body}
