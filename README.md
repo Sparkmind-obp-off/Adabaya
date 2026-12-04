@@ -58,6 +58,7 @@ npm run typecheck
 - [UI Design System](docs/UI_DESIGN_SYSTEM.md)
 - [Frontend Specification](docs/FRONTEND_SPECIFICATION.md)
 - [Backend & Data Architecture](docs/BACKEND_AND_DATA_ARCHITECTURE.md)
+- [Identity, Authentication & AI Provider Architecture](docs/IDENTITY_AUTH_AND_AI_PROVIDER_ARCHITECTURE.md)
 - [Agentic Institution OS](docs/AGENTIC_INSTITUTION_OS.md)
 - [Agent Runtime & Provider Integrations](docs/AGENT_RUNTIME_AND_PROVIDER_INTEGRATIONS.md)
 - [Content & Learning Operations](docs/CONTENT_AND_LEARNING_OPERATIONS.md)
