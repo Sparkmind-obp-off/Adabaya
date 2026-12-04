@@ -48,3 +48,8 @@ Agents may draft, classify, remind, summarize, and coordinate routine workflows.
 - No paid provider or actor unless explicitly approved.
 - No production deployment, production secrets, or production database migration without explicit approval.
 - Distinguish mocks, local implementations, sandbox integrations, and live production integrations in all status reports.
+
+
+## Agent runtime and provider integration
+
+The implementation direction is TypeScript-first with LangGraph.js as the initial orchestration candidate, subject to a Cloudflare Workers compatibility and persistence proof of concept. Python remains an optional isolated service only when a concrete dependency or capability justifies a second runtime. External services such as Tavily and Firecrawl must be accessed through provider adapters; keys remain Worker secrets and provider calls are disabled until explicitly configured and approved. See [Agent Runtime & Provider Integrations](AGENT_RUNTIME_AND_PROVIDER_INTEGRATIONS.md) for the detailed decision, routing, security, cost and verification plan.
