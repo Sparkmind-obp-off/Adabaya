@@ -1,0 +1,19 @@
+{
+  "name": "adabaya",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ADABAYA Digital Pesantren — public foundation",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261204.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.52.0"
+  }
+}
